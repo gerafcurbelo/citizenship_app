@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "99114996777",
+    "project_id": "ciudadaniaapp",
+    "storage_bucket": "ciudadaniaapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:99114996777:android:783a9adb18188f878e7838",
+        "android_client_info": {
+          "package_name": "com.ciudadaniapp.citizenship_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "99114996777-cb0btiu4fbid9itpds5g17u4kij62hbc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ciudadaniapp.citizenship_app",
+            "certificate_hash": "fb66f772a5d425bf34ef46d2c362136e32b4ae8e"
+          }
+        },
+        {
+          "client_id": "99114996777-7fiebvac9gs9bo9esvram07rqf55makh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCcJleRxG4okBfrKQt1UMlGUXmeN3Jq7DA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "99114996777-7fiebvac9gs9bo9esvram07rqf55makh.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "99114996777-hkl18d2s61qmqobgks9p0uqqcdkl1mib.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.ciudadaniapp.citizenshipApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
