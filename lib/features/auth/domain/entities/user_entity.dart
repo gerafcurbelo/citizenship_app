@@ -6,25 +6,30 @@ class UserEntity extends Equatable {
   final String uid;
   final String? email;
   final String? displayName;
+  final String? firstName; // 🆕 NUEVO
   final String userType;
   final int civicProgress;
   final int n400Progress;
   final Map<String, int> studyProgress;
   final List<String> completedTopics;
-  final String? zipCode; // 👇 1. AÑADE LA PROPIEDAD
-  final Map<String, String> localOfficials; // 👇 1. AÑADE LA PROPIEDAD
+  final String? zipCode;
+  final String? fullAddress; // 🆕 NUEVO - Dirección completa
+  final String? stateCode; // 🆕 NUEVO - Código de estado (FL, CA, NY, etc.)
+  final Map<String, String> localOfficials;
 
   const UserEntity({
     required this.uid,
     this.email,
     this.displayName,
+    this.firstName, // 🆕
     required this.userType,
     required this.civicProgress,
     required this.n400Progress,
     required this.studyProgress,
     required this.completedTopics,
-    this.zipCode, // 👇 2. AÑADE AL CONSTRUCTOR
-    this.localOfficials = const {}, // 👇 2. AÑADE AL CONSTRUCTOR
+    this.zipCode,
+    this.fullAddress, // 🆕
+    this.localOfficials = const {},
   });
 
   @override
@@ -32,12 +37,14 @@ class UserEntity extends Equatable {
         uid,
         email,
         displayName,
+        firstName, // 🆕
         userType,
         civicProgress,
         n400Progress,
         studyProgress,
         completedTopics,
-        zipCode, // 👇 3. AÑADE A PROPS
-        localOfficials, // 👇 3. AÑADE A PROPS
+        zipCode,
+        fullAddress, // 🆕
+        localOfficials,
       ];
 }

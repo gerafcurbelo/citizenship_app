@@ -36,6 +36,8 @@ abstract class AuthRepository {
   Future<Either<AuthFailure, void>> signUp({
     required String email,
     required String password,
+    required String firstName, // 🆕 NUEVO
+    required String fullAddress, // 🆕 NUEVO
   });
 
   /// Inicia sesión con email y contraseña
@@ -69,7 +71,7 @@ abstract class AuthRepository {
     required String userId,
     required String topic,
     required int newIndex,
-    bool isCompleted,
+    bool isCompleted = false,
   });
 
   /// Actualiza los datos de ubicación del usuario
@@ -83,6 +85,6 @@ abstract class AuthRepository {
   Future<Either<AuthFailure, void>> updateUserLocationData(
     String userId,
     String zipCode,
-    Map<String, String> officials,
+    Map<String, String> localOfficials,
   );
 }

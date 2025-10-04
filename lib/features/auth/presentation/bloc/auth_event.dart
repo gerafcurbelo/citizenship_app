@@ -6,7 +6,7 @@ abstract class AuthEvent extends Equatable {
   const AuthEvent();
 
   @override
-  List<Object?> get props => []; // 👈 Cambiado a Object? para permitir nullables
+  List<Object?> get props => [];
 }
 
 /// Evento para cuando el usuario intenta iniciar sesión
@@ -14,7 +14,10 @@ class SignInRequested extends AuthEvent {
   final String email;
   final String password;
 
-  const SignInRequested(this.email, this.password);
+  const SignInRequested({
+    required this.email,
+    required this.password,
+  });
 
   @override
   List<Object?> get props => [email, password];
@@ -24,11 +27,18 @@ class SignInRequested extends AuthEvent {
 class SignUpRequested extends AuthEvent {
   final String email;
   final String password;
+  final String firstName; // 🆕 NUEVO
+  final String fullAddress; // 🆕 NUEVO
 
-  const SignUpRequested(this.email, this.password);
+  const SignUpRequested({
+    required this.email,
+    required this.password,
+    required this.firstName, // 🆕 NUEVO
+    required this.fullAddress, // 🆕 NUEVO
+  });
 
   @override
-  List<Object?> get props => [email, password];
+  List<Object?> get props => [email, password, firstName, fullAddress];
 }
 
 /// Evento para cuando el usuario cierra sesión

@@ -137,36 +137,41 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onSignUpRequested(
-    SignUpRequested event,
-    Emitter<AuthState> emit,
-  ) async {
-    emit(AuthLoading());
-    _logger.logInfo('Sign up requested', data: {'email': event.email});
+  SignUpRequested event,
+  Emitter<AuthState> emit,
+) async {
+  emit(AuthLoading());
+  _logger.logInfo('Sign up requested', data: {
+    'email': event.email,
+    'firstName': event.firstName, // 🆕 Agregar
+  });
 
-    final result = await _signUp(
-      email: event.email,
-      password: event.password,
-    );
+  final result = await _signUp(
+    email: event.email,
+    password: event.password,
+    firstName: event.firstName, // 🆕 AGREGAR ESTA LÍNEA
+    fullAddress: event.fullAddress, // 🆕 AGREGAR ESTA LÍNEA
+  );
 
-    result.fold(
-      (failure) {
-        _logger.logError(
-          'Sign up failed',
-          data: {
-            'email': event.email,
-            'error': failure.message,
-            'code': failure.code,
-          },
-        );
-        emit(AuthError(failure.message));
-        emit(Unauthenticated());
-      },
-      (_) {
-        _logger.logInfo('Sign up successful', data: {'email': event.email});
-        // El estado Authenticated se emitirá cuando el stream de Firebase lo detecte
-      },
-    );
-  }
+  result.fold(
+    (failure) {
+      _logger.logError(
+        'Sign up failed',
+        data: {
+          'email': event.email,
+          'error': failure.message,
+          'code': failure.code,
+        },
+      );
+      emit(AuthError(failure.message));
+      emit(Unauthenticated());
+    },
+    (_) {
+      _logger.logInfo('Sign up successful', data: {'email': event.email});
+      // El estado Authenticated se emitirá cuando el stream de Firebase lo detecte
+    },
+  );
+}
 
   Future<void> _onSignOutRequested(
     SignOutRequested event,

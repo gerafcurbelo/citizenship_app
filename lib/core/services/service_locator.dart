@@ -175,8 +175,11 @@ void init() {
 
   // AuthRepository - Maneja todas las operaciones de autenticación
   sl.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(logger: sl()),
-  );
+  () => AuthRepositoryImpl(
+    logger: sl<LoggerService>(),
+    civicDataRepository: sl<CivicDataRepository>(), // 🆕 AGREGAR
+  ),
+);
 
   // CivicsRepository - Maneja las preguntas de civismo
   sl.registerLazySingleton<CivicsRepository>(
@@ -198,10 +201,12 @@ void init() {
   );
 
   // CivicDataRepository - Maneja datos de representantes locales
-  sl.registerLazySingleton(() => CivicDataRepository(
-        apiKey: dotenv.env['CIVIC_API_KEY']!,
-        logger: sl(),
-      ));
+   sl.registerLazySingleton<CivicDataRepository>(
+    () => CivicDataRepository(
+      apiKey: dotenv.env['GOOGLE_CIVIC_API_KEY'] ?? '',
+      logger: sl<LoggerService>(),
+    ),
+  );
 
   // 🆕 N400ProfileRepository - Maneja perfiles N-400 del usuario
   sl.registerLazySingleton<N400ProfileRepository>(

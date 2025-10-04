@@ -60,6 +60,8 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^5.0.0
+
+  google_places_flutter: ^2.0.9
   
   # 🆕 Testing (NUEVAS - para tests unitarios)
   mockito: ^5.4.4

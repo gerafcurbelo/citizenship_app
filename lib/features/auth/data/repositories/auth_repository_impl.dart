@@ -1,5 +1,6 @@
 // lib/features/auth/data/repositories/auth_repository_impl.dart
 
+import 'package:citizenship_app/features/civics_lessons/data/repositories/civic_data_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:citizenship_app/features/auth/data/models/user_model.dart';
@@ -16,16 +17,19 @@ class AuthRepositoryImpl implements AuthRepository {
   final FirebaseFirestore _firestore;
   final GoogleSignIn _googleSignIn;
   final LoggerService _logger;
+  final CivicDataRepository _civicDataRepository; // 🆕 AGREGAR
 
   AuthRepositoryImpl({
     auth.FirebaseAuth? firebaseAuth,
     FirebaseFirestore? firestore,
     GoogleSignIn? googleSignIn,
     required LoggerService logger,
+    required CivicDataRepository civicDataRepository, // 🆕 AGREGAR
   })  : _firebaseAuth = firebaseAuth ?? auth.FirebaseAuth.instance,
         _firestore = firestore ?? FirebaseFirestore.instance,
         _googleSignIn = googleSignIn ?? GoogleSignIn(),
-        _logger = logger;
+        _logger = logger,
+        _civicDataRepository = civicDataRepository; // 🆕 AGREGAR
 
   @override
   Stream<auth.User?> get user {
@@ -315,63 +319,98 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<AuthFailure, void>> signUp({
-    required String email,
-    required String password,
-  }) async {
-    try {
-      _logger.logInfo('Attempting sign up', data: {'email': email});
+Future<Either<AuthFailure, void>> signUp({
+  required String email,
+  required String password,
+  required String firstName,
+  required String fullAddress,
+}) async {
+  try {
+    _logger.logInfo('Attempting sign up', data: {'email': email});
 
-      final userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
+    final userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+
+    final user = userCredential.user;
+    if (user != null) {
+      // Extraer zipCode de la dirección
+      final zipCode = _extractZipCode(fullAddress);
+
+      // Obtener representantes usando CivicDataRepository
+      _logger.logInfo('Fetching representatives from Civic API');
+      final representativesResult = await _civicDataRepository
+          .getOfficialsByAddress(fullAddress);
+
+      // Manejar el resultado (Either)
+      final representatives = representativesResult.fold(
+        (failure) {
+          _logger.logWarning('Failed to fetch representatives', data: {
+            'error': failure.message,
+          });
+          return <String, String>{}; // Map vacío si falla
+        },
+        (officials) => officials,
       );
 
-      // 🆕 CREAR EL PERFIL DEL USUARIO EN FIRESTORE
-      final user = userCredential.user;
-      if (user != null) {
-        await _firestore.collection('users').doc(user.uid).set({
-          'email': email,
-          'displayName': user.displayName ?? email.split('@')[0],
-          'userType': 'standard',
-          'civicProgress': 0,
-          'n400Progress': 0,
-          'studyProgress': {},
-          'completedTopics': [],
-          'createdAt': FieldValue.serverTimestamp(),
-        });
-        _logger.logInfo('User profile created in Firestore', data: {'uid': user.uid});
-      }
+      // Crear perfil con toda la información
+      await _firestore.collection('users').doc(user.uid).set({
+        'email': email,
+        'displayName': firstName,
+        'firstName': firstName,
+        'fullAddress': fullAddress,
+        'zipCode': zipCode,
+        'userType': 'standard',
+        'civicProgress': 0,
+        'n400Progress': 0,
+        'studyProgress': {},
+        'completedTopics': [],
+        'localOfficials': representatives,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
 
-      _logger.logInfo('Sign up successful', data: {'email': email});
-      _logger.logEvent('sign_up', parameters: {'method': 'email'});
-
-      return const Right(null);
-    } on auth.FirebaseAuthException catch (e, stackTrace) {
-      _logger.logError(
-        'Firebase Auth error during sign up',
-        error: e,
-        stackTrace: stackTrace,
-        data: {'email': email, 'code': e.code},
-      );
-
-      final exception = _mapFirebaseAuthException(e);
-      return Left(AuthFailure(
-        message: exception.message,
-        code: exception.code,
-      ));
-    } catch (e, stackTrace) {
-      _logger.logError(
-        'Unexpected error during sign up',
-        error: e,
-        stackTrace: stackTrace,
-        data: {'email': email},
-      );
-      return const Left(AuthFailure(
-        message: 'Error inesperado al registrarse',
-      ));
+      _logger.logInfo('User profile created successfully', data: {
+        'uid': user.uid,
+        'firstName': firstName,
+        'representativesCount': representatives.length,
+      });
     }
+
+    _logger.logInfo('Sign up successful', data: {'email': email});
+    _logger.logEvent('sign_up', parameters: {'method': 'email'});
+
+    return const Right(null);
+  } on auth.FirebaseAuthException catch (e, stackTrace) {
+    _logger.logError(
+      'Firebase Auth error during sign up',
+      error: e,
+      stackTrace: stackTrace,
+      data: {'email': email, 'code': e.code},
+    );
+
+    final exception = _mapFirebaseAuthException(e);
+    return Left(AuthFailure(
+      message: exception.message,
+      code: exception.code,
+    ));
+  } catch (e, stackTrace) {
+    _logger.logError(
+      'Unexpected error during sign up',
+      error: e,
+      stackTrace: stackTrace,
+      data: {'email': email},
+    );
+    return const Left(AuthFailure(
+      message: 'Error inesperado al registrarse',
+    ));
   }
+}
+  String _extractZipCode(String fullAddress) {
+  final zipRegex = RegExp(r'\b\d{5}\b');
+  final match = zipRegex.firstMatch(fullAddress);
+  return match?.group(0) ?? '';
+}
 
   @override
   Future<Either<AuthFailure, void>> signOut() async {
