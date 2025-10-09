@@ -3,7 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:citizenship_app/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:citizenship_app/features/auth/presentation/pages/signup_page.dart'; // 🆕 Importar SignUpPage
+import 'package:citizenship_app/features/auth/presentation/pages/signup_page.dart';
+import 'package:citizenship_app/core/helpers/validators.dart'; // 🆕 IMPORT NUEVO
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -16,7 +17,7 @@ class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  bool _obscurePassword = true; // 🆕 Para mostrar/ocultar contraseña
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -91,16 +92,8 @@ class _LoginPageState extends State<LoginPage> {
                         fillColor: Colors.grey[50],
                       ),
                       keyboardType: TextInputType.emailAddress,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Por favor ingresa tu email';
-                        }
-                        if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                            .hasMatch(value)) {
-                          return 'Email inválido';
-                        }
-                        return null;
-                      },
+                      // 🆕 VALIDACIÓN SIMPLIFICADA
+                      validator: Validators.validateEmail,
                     ),
                     const SizedBox(height: 16),
 
@@ -130,12 +123,8 @@ class _LoginPageState extends State<LoginPage> {
                         fillColor: Colors.grey[50],
                       ),
                       obscureText: _obscurePassword,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Por favor ingresa tu contraseña';
-                        }
-                        return null;
-                      },
+                      // 🆕 VALIDACIÓN SIMPLIFICADA
+                      validator: Validators.validatePassword,
                     ),
                     const SizedBox(height: 24),
 
@@ -218,7 +207,7 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             const SizedBox(height: 24),
 
-                            // 🆕 Sign Up Link
+                            // Sign Up Link
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -230,7 +219,6 @@ class _LoginPageState extends State<LoginPage> {
                                   onPressed: isLoading
                                       ? null
                                       : () {
-                                          // 🆕 Navegar a SignUpPage
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
                                               builder: (context) => const SignUpPage(),

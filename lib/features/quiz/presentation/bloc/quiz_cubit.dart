@@ -254,16 +254,30 @@ class QuizCubit extends Cubit<QuizState> {
       finalCorrectAnswers.add(oneCorrectAnswer);
 
       finalQuestions.add(QuestionEntity(
-        id: candidateQuestion.id,
-        questionTextEn: questionText,
-        correctAcceptableAnswersEn: [oneCorrectAnswer],
-        sectionEn: candidateQuestion.sectionEn,
-        topicEn: candidateQuestion.topicEn,
-        questionTextEs: candidateQuestion.questionTextEs,
-        audioUrlEn: candidateQuestion.audioUrlEn,
-        distractorsEn: candidateQuestion.distractorsEn,
-      ));
-    }
+  id: candidateQuestion.id,
+  sectionEn: candidateQuestion.sectionEn,
+  sectionEs: candidateQuestion.sectionEs ?? '',
+  topicEn: candidateQuestion.topicEn,
+  topicEs: candidateQuestion.topicEs ?? '',
+  questionTextEn: questionText,
+  questionTextEs: candidateQuestion.questionTextEs,
+  isLocalApiQuestion: candidateQuestion.isLocalApiQuestion,
+  localAnswerKey: candidateQuestion.localAnswerKey ?? '',
+  correctAcceptableAnswersEn: [oneCorrectAnswer],
+  correctAcceptableAnswersEs: candidateQuestion.correctAcceptableAnswersEs ?? [],
+  distractorsEn: candidateQuestion.distractorsEn,
+  distractorsEs: candidateQuestion.distractorsEs ?? [],
+  is6520Question: candidateQuestion.is6520Question,
+  imageUrl: candidateQuestion.imageUrl,
+  sourceUrl: candidateQuestion.sourceUrl,
+  multiSelectRecommended: candidateQuestion.multiSelectRecommended,
+  recommendedSelections: candidateQuestion.recommendedSelections,
+  explanationEn: candidateQuestion.explanationEn,
+  explanationEs: candidateQuestion.explanationEs,
+  audioUrlEn: candidateQuestion.audioUrlEn,
+  tagsEn: candidateQuestion.tagsEn ?? [],
+  tagsEs: candidateQuestion.tagsEs ?? [],
+));}
 
     final shuffledAnswers = List<String>.from(finalCorrectAnswers)..shuffle();
 

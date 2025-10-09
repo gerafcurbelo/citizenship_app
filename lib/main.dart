@@ -5,13 +5,13 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:citizenship_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:citizenship_app/features/auth/presentation/pages/login_page.dart';
+import 'package:citizenship_app/features/auth/presentation/pages/complete_profile_page.dart';
 import 'package:citizenship_app/features/home/presentation/pages/home_page.dart';
 import 'package:citizenship_app/core/services/service_locator.dart' as di;
 import 'package:citizenship_app/core/services/logger_service.dart';
 import 'package:flutter_gemini/flutter_gemini.dart';
 import 'firebase_options.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter/foundation.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 
 void main() async {
@@ -76,14 +76,34 @@ class MyApp extends StatelessWidget {
         ),
         home: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) {
-            if (state is Authenticated) {
-              return HomePage(user: state.user);
-            }
+            // Estado de carga
             if (state is AuthLoading) {
               return const Scaffold(
                 body: Center(child: CircularProgressIndicator()),
               );
             }
+
+            // Usuario autenticado
+            if (state is Authenticated) {
+              // Verificar si necesita completar perfil
+              final needsAddress = state.user.fullAddress == null || 
+                                   state.user.fullAddress!.isEmpty;
+              final needsStateCode = state.user.stateCode == null || 
+                                      state.user.stateCode!.isEmpty;
+
+              if (needsAddress || needsStateCode) {
+                return CompleteProfilePage(
+                  userId: state.user.uid,
+                  email: state.user.email,
+                  displayName: state.user.displayName,
+                );
+              }
+
+              // Perfil completo - ir a Home
+              return HomePage(user: state.user);
+            }
+
+            // No autenticado - mostrar login
             return const LoginPage();
           },
         ),

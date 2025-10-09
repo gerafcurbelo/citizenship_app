@@ -1,5 +1,6 @@
 // lib/features/home/presentation/pages/home_page.dart
 
+import 'package:citizenship_app/features/reading/presentation/pages/reading_practice_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:citizenship_app/features/auth/domain/entities/user_entity.dart';
@@ -258,6 +259,23 @@ class _HomePageState extends State<HomePage> {
                 });
               },
               child: const Text('Start Civics Lessons'),
+            ),
+
+             const SizedBox(height: 12),
+
+            // 🆕 AÑADE ESTE BOTÓN
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                textStyle: const TextStyle(fontSize: 18),
+                backgroundColor: Colors.teal, // Un color diferente para distinguirlo
+              ),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const ReadingPracticePage()),
+                );
+              },
+              child: const Text('Start Reading Practice'),
             ),
 
             const SizedBox(height: 12),

@@ -25,13 +25,12 @@ class FlashcardCubit extends Cubit<FlashcardState> {
         _authBloc = authBloc,
         _logger = logger,
         super(FlashcardState(
-  status: FlashcardStatus.success,
-  topic: topic,
-  questions: questions,
-  currentUserProgressIndex: initialProgress,
-  // 👇 AÑADIDO: Inicia la vista en la página correcta
-  currentPageIndex: initialProgress > 0 ? initialProgress : 0,
-)) {
+          status: FlashcardStatus.success,
+          topic: topic,
+          questions: questions,
+          currentUserProgressIndex: initialProgress,
+          currentPageIndex: initialProgress > 0 ? initialProgress : 0,
+        )) {
     _logger.logInfo('FlashcardCubit created', data: {
       'topic': topic,
       'initialProgress': initialProgress,
@@ -51,32 +50,30 @@ class FlashcardCubit extends Cubit<FlashcardState> {
 
     // Si se intenta avanzar
     if (newIndex > state.currentPageIndex) {
-  final frontierCardIndex = state.currentUserProgressIndex + 1;
+      final frontierCardIndex = state.currentUserProgressIndex + 1;
 
-  // Si se intenta avanzar sin haber volteado la tarjeta frontera...
-  if (state.currentPageIndex >= frontierCardIndex &&
-      !state.flippedCardIndices.contains(state.currentPageIndex)) {
-    _logger.logInfo('Page change blocked - frontier card not flipped', data: {
-      'currentPageIndex': state.currentPageIndex,
-      'frontierCardIndex': frontierCardIndex,
-    });
-    _logger.logEvent('flashcard_swipe_blocked', parameters: {
-      'topic': state.topic,
-      'cardIndex': state.currentPageIndex,
-    });
+      // Si se intenta avanzar sin haber volteado la tarjeta frontera...
+      if (state.currentPageIndex >= frontierCardIndex &&
+          !state.flippedCardIndices.contains(state.currentPageIndex)) {
+        _logger.logInfo('Page change blocked - frontier card not flipped', data: {
+          'currentPageIndex': state.currentPageIndex,
+          'frontierCardIndex': frontierCardIndex,
+        });
+        _logger.logEvent('flashcard_swipe_blocked', parameters: {
+          'topic': state.topic,
+          'cardIndex': state.currentPageIndex,
+        });
 
-    // 1. SOLO emitimos el estado para mostrar el popup.
-    emit(state.copyWith(showForceFlipPopup: true));
-    return; // Detenemos la ejecución aquí.
-  }
-}
+        emit(state.copyWith(showForceFlipPopup: true));
+        return;
+      }
+    }
 
     _logger.logInfo('Page change allowed', data: {'newIndex': newIndex});
-// 2. Si el cambio es válido, actualizamos el índice Y nos aseguramos de que el popup se oculte.
-emit(state.copyWith(
-  currentPageIndex: newIndex,
-  showForceFlipPopup: false, 
-));
+    emit(state.copyWith(
+      currentPageIndex: newIndex,
+      showForceFlipPopup: false,
+    ));
 
     _logger.logEvent('flashcard_page_changed', parameters: {
       'topic': state.topic,
@@ -154,16 +151,16 @@ emit(state.copyWith(
             'error': failure.message,
           },
         );
-
-        // Opcional: Mostrar error al usuario
-        // Podrías agregar un campo 'errorMessage' al estado
-        // emit(state.copyWith(errorMessage: failure.message));
       },
       (_) {
         _logger.logInfo('Progress saved successfully', data: {
           'topic': state.topic,
           'newIndex': newIndex,
         });
+
+        // 🔧 CRÍTICO: Refrescar el perfil del usuario en AuthBloc
+        _authBloc.add(RefreshUserProfile());
+        _logger.logInfo('Triggered AuthBloc refresh');
 
         if (isCompleted) {
           _logger.logEvent('topic_completed', parameters: {

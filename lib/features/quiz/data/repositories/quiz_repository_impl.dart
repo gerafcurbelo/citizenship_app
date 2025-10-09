@@ -2,7 +2,7 @@
 
 import 'dart:convert';
 import 'dart:async';
-import 'package:dartz/dartz.dart' as dartz; // 👈 Añadido alias "as dartz"
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:citizenship_app/features/quiz/domain/entities/answer_feedback.dart';
 import 'package:citizenship_app/features/quiz/domain/entities/evaluation.dart';
 import 'package:citizenship_app/features/quiz/domain/repositories/quiz_repository.dart';
@@ -11,18 +11,40 @@ import 'package:citizenship_app/core/errors/exceptions.dart';
 import 'package:citizenship_app/core/services/logger_service.dart';
 import 'package:flutter_gemini/flutter_gemini.dart';
 
+/// ✅ OPTIMIZADO: Entrada de caché con timestamp
+class _CacheEntry {
+  final AnswerFeedback feedback;
+  final DateTime timestamp;
+
+  _CacheEntry({
+    required this.feedback,
+    required this.timestamp,
+  });
+
+  bool isExpired(Duration maxAge) {
+    return DateTime.now().difference(timestamp) > maxAge;
+  }
+}
+
 class QuizRepositoryImpl implements QuizRepository {
   final Gemini _gemini;
   final LoggerService _logger;
 
-  /// Caché de respuestas evaluadas (evita llamadas repetidas a IA)
-  final Map<String, AnswerFeedback> _cache = {};
+  /// ✅ MEJORADO: Caché con timestamp
+  final Map<String, _CacheEntry> _cache = {};
 
   /// Límite máximo de entradas en caché
   static const int _maxCacheSize = 100;
+  
+  /// ✅ NUEVO: Tiempo de expiración del caché (1 hora)
+  static const Duration _cacheExpiration = Duration(hours: 1);
 
   /// Timeout para llamadas a Gemini
   final Duration timeout;
+  
+  /// ✅ NUEVO: Rate limiting (máximo 10 llamadas por minuto)
+  final List<DateTime> _recentCalls = [];
+  static const int _maxCallsPerMinute = 10;
 
   QuizRepositoryImpl({
     Gemini? gemini,
@@ -38,19 +60,39 @@ class QuizRepositoryImpl implements QuizRepository {
     required List<String> acceptableAnswers,
     required String userAnswer,
   }) async {
+    // ✅ NUEVO: Verificar rate limiting
+    if (!_canMakeApiCall()) {
+      _logger.logWarning('Rate limit reached for Gemini API');
+      return const dartz.Left(ServerFailure(
+        message: 'Por favor, espera un momento antes de evaluar otra respuesta',
+        code: 'rate-limit',
+      ));
+    }
+
     // Generar clave de caché
     final cacheKey = _generateCacheKey(questionText, userAnswer);
 
-    // Verificar caché
+    // ✅ MEJORADO: Verificar caché con expiración
     if (_cache.containsKey(cacheKey)) {
-      _logger.logInfo('Returning answer evaluation from cache', data: {
-        'questionText': questionText,
-        'userAnswer': userAnswer,
-      });
-      return dartz.Right(_cache[cacheKey]!);
+      final entry = _cache[cacheKey]!;
+      
+      if (!entry.isExpired(_cacheExpiration)) {
+        _logger.logInfo('✅ Returning answer evaluation from cache', data: {
+          'questionText': questionText,
+          'userAnswer': userAnswer,
+          'cacheAge': DateTime.now().difference(entry.timestamp).inMinutes,
+        });
+        return dartz.Right(entry.feedback);
+      } else {
+        // Caché expirado, eliminar
+        _cache.remove(cacheKey);
+        _logger.logInfo('🗑️ Cache entry expired, removing', data: {
+          'cacheKey': cacheKey,
+        });
+      }
     }
 
-    _logger.logInfo('Checking written answer with AI', data: {
+    _logger.logInfo('🔄 Checking written answer with AI', data: {
       'context': context,
       'questionText': questionText,
       'userAnswer': userAnswer,
@@ -63,6 +105,9 @@ class QuizRepositoryImpl implements QuizRepository {
         acceptableAnswers: acceptableAnswers,
         userAnswer: userAnswer,
       );
+
+      // ✅ NUEVO: Registrar llamada para rate limiting
+      _recordApiCall();
 
       // Llamar a Gemini con timeout
       final response = await _gemini.text(prompt).timeout(
@@ -84,10 +129,10 @@ class QuizRepositoryImpl implements QuizRepository {
       // Parsear respuesta
       final feedback = _parseGeminiResponse(text);
 
-      // Guardar en caché (con límite)
+      // ✅ MEJORADO: Guardar en caché con timestamp
       _addToCache(cacheKey, feedback);
 
-      _logger.logInfo('Answer evaluated successfully', data: {
+      _logger.logInfo('✅ Answer evaluated successfully', data: {
         'evaluation': feedback.evaluation.name,
         'questionText': questionText,
       });
@@ -98,6 +143,7 @@ class QuizRepositoryImpl implements QuizRepository {
       });
 
       return dartz.Right(feedback);
+      
     } on NetworkException catch (e, stackTrace) {
       _logger.logError(
         'Network error calling Gemini',
@@ -156,10 +202,62 @@ class QuizRepositoryImpl implements QuizRepository {
 
   @override
   void clearCache() {
-    _logger.logInfo('Clearing answer evaluation cache', data: {
+    _logger.logInfo('🧹 Clearing answer evaluation cache', data: {
       'cacheSize': _cache.length,
     });
     _cache.clear();
+    _recentCalls.clear();
+  }
+
+  /// ✅ NUEVO: Limpia entradas de caché expiradas
+  void cleanExpiredCache() {
+    final expiredKeys = <String>[];
+    
+    for (final entry in _cache.entries) {
+      if (entry.value.isExpired(_cacheExpiration)) {
+        expiredKeys.add(entry.key);
+      }
+    }
+    
+    for (final key in expiredKeys) {
+      _cache.remove(key);
+    }
+    
+    if (expiredKeys.isNotEmpty) {
+      _logger.logInfo('🗑️ Cleaned expired cache entries', data: {
+        'removedCount': expiredKeys.length,
+        'remainingCount': _cache.length,
+      });
+    }
+  }
+
+  /// ✅ NUEVO: Verifica si se puede hacer una llamada a la API (rate limiting)
+  bool _canMakeApiCall() {
+    // Limpiar llamadas antiguas (más de 1 minuto)
+    final oneMinuteAgo = DateTime.now().subtract(const Duration(minutes: 1));
+    _recentCalls.removeWhere((time) => time.isBefore(oneMinuteAgo));
+    
+    // Verificar si excede el límite
+    return _recentCalls.length < _maxCallsPerMinute;
+  }
+
+  /// ✅ NUEVO: Registra una llamada a la API
+  void _recordApiCall() {
+    _recentCalls.add(DateTime.now());
+  }
+
+  /// ✅ NUEVO: Obtiene estadísticas del caché (para debugging)
+  Map<String, dynamic> getCacheStats() {
+    // Limpiar expirados primero
+    cleanExpiredCache();
+    
+    return {
+      'totalEntries': _cache.length,
+      'maxSize': _maxCacheSize,
+      'expirationMinutes': _cacheExpiration.inMinutes,
+      'recentApiCalls': _recentCalls.length,
+      'rateLimitRemaining': _maxCallsPerMinute - _recentCalls.length,
+    };
   }
 
   /// Construye el prompt para Gemini
@@ -242,15 +340,22 @@ Respond ONLY with a valid JSON object in the format:
     return '${questionText.toLowerCase()}-${userAnswer.toLowerCase().trim()}';
   }
 
-  /// Añade entrada al caché con límite
+  /// ✅ MEJORADO: Añade entrada al caché con timestamp
   void _addToCache(String key, AnswerFeedback feedback) {
     // Si el caché está lleno, eliminar la entrada más antigua (FIFO)
     if (_cache.length >= _maxCacheSize) {
       final firstKey = _cache.keys.first;
       _cache.remove(firstKey);
-      _logger.logInfo('Cache limit reached, removing oldest entry');
+      _logger.logInfo('🗑️ Cache limit reached, removing oldest entry');
     }
 
-    _cache[key] = feedback;
+    _cache[key] = _CacheEntry(
+      feedback: feedback,
+      timestamp: DateTime.now(),
+    );
+    
+    _logger.logInfo('💾 Answer evaluation cached', data: {
+      'cacheSize': _cache.length,
+    });
   }
 }

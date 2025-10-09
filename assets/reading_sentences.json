@@ -1,0 +1,302 @@
+[
+  {
+    "id": 101,
+    "category": "Gobierno y civismo",
+    "text": "Who can vote?",
+    "audioUrl": "audio/reading/sentence_101.mp3"
+  },
+  {
+    "id": 102,
+    "category": "Gobierno y civismo",
+    "text": "Who elects Congress?",
+    "audioUrl": "audio/reading/sentence_102.mp3"
+  },
+  {
+    "id": 103,
+    "category": "Gobierno y civismo",
+    "text": "Who is the President now?",
+    "audioUrl": "audio/reading/sentence_103.mp3"
+  },
+  {
+    "id": 104,
+    "category": "Gobierno y civismo",
+    "text": "Who lives in the White House?",
+    "audioUrl": "audio/reading/sentence_104.mp3"
+  },
+  {
+    "id": 105,
+    "category": "Gobierno y civismo",
+    "text": "Where does the President live?",
+    "audioUrl": "audio/reading/sentence_105.mp3"
+  },
+  {
+    "id": 106,
+    "category": "Gobierno y civismo",
+    "text": "Who was the first President?",
+    "audioUrl": "audio/reading/sentence_106.mp3"
+  },
+  {
+    "id": 107,
+    "category": "Gobierno y civismo",
+    "text": "What is the capital of the United States?",
+    "audioUrl": "audio/reading/sentence_107.mp3"
+  },
+  {
+    "id": 108,
+    "category": "Gobierno y civismo",
+    "text": "What do we pay to the government?",
+    "audioUrl": "audio/reading/sentence_108.mp3"
+  },
+  {
+    "id": 109,
+    "category": "Gobierno y civismo",
+    "text": "Who makes laws?",
+    "audioUrl": "audio/reading/sentence_109.mp3"
+  },
+  {
+    "id": 110,
+    "category": "Gobierno y civismo",
+    "text": "Where does Congress meet?",
+    "audioUrl": "audio/reading/sentence_110.mp3"
+  },
+  {
+    "id": 111,
+    "category": "Símbolos y fiestas",
+    "text": "What is the flag?",
+    "audioUrl": "audio/reading/sentence_111.mp3"
+  },
+  {
+    "id": 112,
+    "category": "Símbolos y fiestas",
+    "text": "What colors are on the flag?",
+    "audioUrl": "audio/reading/sentence_112.mp3"
+  },
+  {
+    "id": 113,
+    "category": "Símbolos y fiestas",
+    "text": "What is the White House?",
+    "audioUrl": "audio/reading/sentence_113.mp3"
+  },
+  {
+    "id": 114,
+    "category": "Símbolos y fiestas",
+    "text": "When is Presidents’ Day?",
+    "audioUrl": "audio/reading/sentence_114.mp3"
+  },
+  {
+    "id": 115,
+    "category": "Símbolos y fiestas",
+    "text": "When is Independence Day?",
+    "audioUrl": "audio/reading/sentence_115.mp3"
+  },
+  {
+    "id": 116,
+    "category": "Símbolos y fiestas",
+    "text": "When is Thanksgiving?",
+    "audioUrl": "audio/reading/sentence_116.mp3"
+  },
+  {
+    "id": 117,
+    "category": "Símbolos y fiestas",
+    "text": "What holiday is in July?",
+    "audioUrl": "audio/reading/sentence_117.mp3"
+  },
+  {
+    "id": 118,
+    "category": "Símbolos y fiestas",
+    "text": "What color are the stars on the flag?",
+    "audioUrl": "audio/reading/sentence_118.mp3"
+  },
+  {
+    "id": 119,
+    "category": "Símbolos y fiestas",
+    "text": "What color are the stripes on the flag?",
+    "audioUrl": "audio/reading/sentence_119.mp3"
+  },
+  {
+    "id": 120,
+    "category": "Símbolos y fiestas",
+    "text": "What is the capital of your state?",
+    "audioUrl": "audio/reading/sentence_120.mp3"
+  },
+  {
+    "id": 121,
+    "category": "Historia y geografía",
+    "text": "Who was Abraham Lincoln?",
+    "audioUrl": "audio/reading/sentence_121.mp3"
+  },
+  {
+    "id": 122,
+    "category": "Historia y geografía",
+    "text": "Who was George Washington?",
+    "audioUrl": "audio/reading/sentence_122.mp3"
+  },
+  {
+    "id": 123,
+    "category": "Historia y geografía",
+    "text": "Who is the Father of Our Country?",
+    "audioUrl": "audio/reading/sentence_123.mp3"
+  },
+  {
+    "id": 124,
+    "category": "Historia y geografía",
+    "text": "What state is the largest?",
+    "audioUrl": "audio/reading/sentence_124.mp3"
+  },
+  {
+    "id": 125,
+    "category": "Historia y geografía",
+    "text": "What state is the smallest?",
+    "audioUrl": "audio/reading/sentence_125.mp3"
+  },
+  {
+    "id": 126,
+    "category": "Historia y geografía",
+    "text": "Where is the Statue of Liberty?",
+    "audioUrl": "audio/reading/sentence_126.mp3"
+  },
+  {
+    "id": 127,
+    "category": "Historia y geografía",
+    "text": "Where is the capital of the United States?",
+    "audioUrl": "audio/reading/sentence_127.mp3"
+  },
+  {
+    "id": 128,
+    "category": "Historia y geografía",
+    "text": "What was the first state?",
+    "audioUrl": "audio/reading/sentence_128.mp3"
+  },
+  {
+    "id": 129,
+    "category": "Historia y geografía",
+    "text": "What country is to the north of the U.S.?",
+    "audioUrl": "audio/reading/sentence_129.mp3"
+  },
+  {
+    "id": 130,
+    "category": "Historia y geografía",
+    "text": "What country is to the south of the U.S.?",
+    "audioUrl": "audio/reading/sentence_130.mp3"
+  },
+  {
+    "id": 131,
+    "category": "Derechos y deberes",
+    "text": "Who can be President?",
+    "audioUrl": "audio/reading/sentence_131.mp3"
+  },
+  {
+    "id": 132,
+    "category": "Derechos y deberes",
+    "text": "Who pays taxes?",
+    "audioUrl": "audio/reading/sentence_132.mp3"
+  },
+  {
+    "id": 133,
+    "category": "Derechos y deberes",
+    "text": "Who has the right to vote?",
+    "audioUrl": "audio/reading/sentence_133.mp3"
+  },
+  {
+    "id": 134,
+    "category": "Derechos y deberes",
+    "text": "Who can serve on a jury?",
+    "audioUrl": "audio/reading/sentence_134.mp3"
+  },
+  {
+    "id": 135,
+    "category": "Derechos y deberes",
+    "text": "What do citizens do on Election Day?",
+    "audioUrl": "audio/reading/sentence_135.mp3"
+  },
+  {
+    "id": 136,
+    "category": "Derechos y deberes",
+    "text": "What does the Constitution say?",
+    "audioUrl": "audio/reading/sentence_136.mp3"
+  },
+  {
+    "id": 137,
+    "category": "Derechos y deberes",
+    "text": "Who has freedom of speech?",
+    "audioUrl": "audio/reading/sentence_137.mp3"
+  },
+  {
+    "id": 138,
+    "category": "Derechos y deberes",
+    "text": "What is one right of the people?",
+    "audioUrl": "audio/reading/sentence_138.mp3"
+  },
+  {
+    "id": 139,
+    "category": "Derechos y deberes",
+    "text": "What do we have to pay?",
+    "audioUrl": "audio/reading/sentence_139.mp3"
+  },
+  {
+    "id": 140,
+    "category": "Derechos y deberes",
+    "text": "Who chooses the President?",
+    "audioUrl": "audio/reading/sentence_140.mp3"
+  },
+  {
+    "id": 141,
+    "category": "Preguntas cortas estilo examen",
+    "text": "What do we celebrate on July 4?",
+    "audioUrl": "audio/reading/sentence_141.mp3"
+  },
+  {
+    "id": 142,
+    "category": "Preguntas cortas estilo examen",
+    "text": "Who is on the one-dollar bill?",
+    "audioUrl": "audio/reading/sentence_142.mp3"
+  },
+  {
+    "id": 143,
+    "category": "Preguntas cortas estilo examen",
+    "text": "What is the capital of the U.S.?",
+    "audioUrl": "audio/reading/sentence_143.mp3"
+  },
+  {
+    "id": 144,
+    "category": "Preguntas cortas estilo examen",
+    "text": "What do the stars on the flag mean?",
+    "audioUrl": "audio/reading/sentence_144.mp3"
+  },
+  {
+    "id": 145,
+    "category": "Preguntas cortas estilo examen",
+    "text": "What do the stripes on the flag mean?",
+    "audioUrl": "audio/reading/sentence_145.mp3"
+  },
+  {
+    "id": 146,
+    "category": "Preguntas cortas estilo examen",
+    "text": "What do people want?",
+    "audioUrl": "audio/reading/sentence_146.mp3"
+  },
+  {
+    "id": 147,
+    "category": "Preguntas cortas estilo examen",
+    "text": "Who can sign bills into law?",
+    "audioUrl": "audio/reading/sentence_147.mp3"
+  },
+  {
+    "id": 148,
+    "category": "Preguntas cortas estilo examen",
+    "text": "What does Congress do?",
+    "audioUrl": "audio/reading/sentence_148.mp3"
+  },
+  {
+    "id": 149,
+    "category": "Preguntas cortas estilo examen",
+    "text": "Who leads the country?",
+    "audioUrl": "audio/reading/sentence_149.mp3"
+  },
+  {
+    "id": 150,
+    "category": "Preguntas cortas estilo examen",
+    "text": "Who was the President during the Civil War?",
+    "audioUrl": "audio/reading/sentence_150.mp3"
+  }
+]

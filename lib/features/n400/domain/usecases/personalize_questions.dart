@@ -1,7 +1,6 @@
 // lib/features/n400/domain/usecases/personalize_questions.dart
 
 import 'package:dartz/dartz.dart';
-import 'package:citizenship_app/features/n400/domain/entities/n400_profile_entity.dart';
 import 'package:citizenship_app/features/n400/domain/entities/n400_question_entity.dart';
 import 'package:citizenship_app/features/n400/domain/entities/personalized_question_entity.dart';
 import 'package:citizenship_app/features/n400/domain/repositories/n400_profile_repository.dart';

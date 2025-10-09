@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:citizenship_app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:citizenship_app/features/auth/presentation/widgets/address_autocomplete_field.dart';
+import 'package:citizenship_app/core/helpers/validators.dart'; // 🆕 IMPORT NUEVO
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -24,6 +25,7 @@ class _SignUpPageState extends State<SignUpPage> {
   String? _selectedAddress;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  PasswordStrength? _passwordStrength; // 🆕 Para indicador de fortaleza
 
   @override
   void dispose() {
@@ -77,7 +79,7 @@ class _SignUpPageState extends State<SignUpPage> {
               ),
             );
           } else if (state is Authenticated) {
-            // ✅ SIMPLEMENTE SALIR - El BlocBuilder en main.dart se encargará
+            // Salir - El BlocBuilder en main.dart se encargará
             Navigator.of(context).popUntil((route) => route.isFirst);
           }
         },
@@ -129,15 +131,8 @@ class _SignUpPageState extends State<SignUpPage> {
                       fillColor: Colors.grey[50],
                     ),
                     textCapitalization: TextCapitalization.words,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor ingresa tu nombre';
-                      }
-                      if (value.length < 2) {
-                        return 'El nombre debe tener al menos 2 caracteres';
-                      }
-                      return null;
-                    },
+                    // 🆕 VALIDACIÓN SIMPLIFICADA
+                    validator: Validators.validateName,
                     enabled: !isLoading,
                   ),
                   const SizedBox(height: 16),
@@ -156,16 +151,8 @@ class _SignUpPageState extends State<SignUpPage> {
                       fillColor: Colors.grey[50],
                     ),
                     keyboardType: TextInputType.emailAddress,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor ingresa tu email';
-                      }
-                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                          .hasMatch(value)) {
-                        return 'Email inválido';
-                      }
-                      return null;
-                    },
+                    // 🆕 VALIDACIÓN SIMPLIFICADA
+                    validator: Validators.validateEmail,
                     enabled: !isLoading,
                   ),
                   const SizedBox(height: 16),
@@ -214,17 +201,44 @@ class _SignUpPageState extends State<SignUpPage> {
                       fillColor: Colors.grey[50],
                     ),
                     obscureText: _obscurePassword,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor ingresa una contraseña';
-                      }
-                      if (value.length < 6) {
-                        return 'La contraseña debe tener al menos 6 caracteres';
-                      }
-                      return null;
-                    },
+                    // 🆕 VALIDACIÓN SIMPLIFICADA
+                    validator: Validators.validatePassword,
                     enabled: !isLoading,
+                    // 🆕 CALCULAR FORTALEZA DE CONTRASEÑA
+                    onChanged: (value) {
+                      setState(() {
+                        _passwordStrength = Validators.calculatePasswordStrength(value);
+                      });
+                    },
                   ),
+                  
+                  // 🆕 INDICADOR DE FORTALEZA DE CONTRASEÑA
+                  if (_passwordStrength != null && _passwordController.text.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: LinearProgressIndicator(
+                            value: _passwordStrength!.score / 100,
+                            backgroundColor: Colors.grey[300],
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Color(_passwordStrength!.colorValue),
+                            ),
+                            minHeight: 6,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          _passwordStrength!.label,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: Color(_passwordStrength!.colorValue),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 16),
 
                   // Confirm Password Field
@@ -253,15 +267,11 @@ class _SignUpPageState extends State<SignUpPage> {
                       fillColor: Colors.grey[50],
                     ),
                     obscureText: _obscureConfirmPassword,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Por favor confirma tu contraseña';
-                      }
-                      if (value != _passwordController.text) {
-                        return 'Las contraseñas no coinciden';
-                      }
-                      return null;
-                    },
+                    // 🆕 VALIDACIÓN SIMPLIFICADA CON PARÁMETRO
+                    validator: (value) => Validators.validatePasswordConfirmation(
+                      value,
+                      _passwordController.text,
+                    ),
                     enabled: !isLoading,
                   ),
                   const SizedBox(height: 24),

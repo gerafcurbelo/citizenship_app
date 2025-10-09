@@ -5,17 +5,20 @@ import 'package:citizenship_app/features/auth/domain/entities/user_entity.dart';
 
 class UserModel extends UserEntity {
   const UserModel({
-    required super.uid,
-    super.email,
-    super.displayName,
-    required super.userType,
-    required super.civicProgress,
-    required super.n400Progress,
-    required super.studyProgress,
-    required super.completedTopics,
-    super.zipCode, // 👇 AÑADE PARA PASARLO AL PADRE
-    super.localOfficials, // 👇 AÑADE PARA PASARLO AL PADRE
-  });
+  required super.uid,
+  super.email,
+  super.displayName,
+  super.firstName,
+  required super.userType,
+  required super.civicProgress,
+  required super.n400Progress,
+  required super.studyProgress,
+  required super.completedTopics,
+  super.zipCode,
+  super.fullAddress,
+  super.stateCode, // 🆕 AGREGAR
+  super.localOfficials,
+});
 
   factory UserModel.fromFirestore(DocumentSnapshot doc) {
   final data = doc.data() as Map<String, dynamic>;
